@@ -1,0 +1,10 @@
+{
+  "generated": "2026-04-30T00:00:00Z",
+  "source": "BLS OES 2024 (auto-refreshed weekly)",
+  "occupations": {
+    "EE": {"national_employment": 291600, "mean_annual_wage": 108120},
+    "PF": {"national_employment": 406700, "mean_annual_wage": 67840},
+    "PL": {"national_employment": 480600, "mean_annual_wage": 65210},
+    "SM": {"national_employment": 144000, "mean_annual_wage": 66110}
+  }
+}
