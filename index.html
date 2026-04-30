@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kodiak Compensation Intelligence</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #1a2233; }
+
+  /* Refresh banner */
+  #refresh-banner {
+    background: #0d2137; color: #fff; font-size: 12px; padding: 6px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  #refresh-banner .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+  #refresh-banner a { color: #7dd3fc; text-decoration: none; margin-left: auto; font-size: 11px; }
+  #refresh-banner a:hover { text-decoration: underline; }
+
+  /* Header */
+  header { background: #0d2137; color: #fff; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #e87722; }
+  .logo-block { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+  .logo-block span { color: #e87722; }
+
+  /* Main layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Controls */
+  .controls { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .control-group label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #6b7280; display: block; margin-bottom: 6px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { padding: 6px 14px; border-radius: 20px; border: 2px solid #e5e7eb; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .pill.active-occ { background: #e87722; border-color: #e87722; color: #fff; }
+  .pill.active-reg { background: #0d2137; border-color: #0d2137; color: #fff; }
+
+  /* Stats cards */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-top: 3px solid #0d2137; }
+  .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #6b7280; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 800; color: #0d2137; }
+  .stat-sub { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+
+  /* Map */
+  .map-card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .map-title { font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 14px; }
+  svg#us-map { width: 100%; height: auto; }
+  .state-path { stroke: #fff; stroke-width: 0.5; cursor: pointer; transition: opacity .15s; }
+  .state-path:hover { stroke: #e87722; stroke-width: 2; }
+  .state-path.dimmed { opacity: 0.18; }
+
+  /* Legend */
+  .legend { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .legend-bar { flex: 1; height: 12px; border-radius: 6px; background: linear-gradient(to right, #c8ddef, #0d2137); }
+  .legend-labels { display: flex; justify-content: space-between; font-size: 10px; color: #6b7280; margin-top: 4px; }
+
+  /* Table */
+  .table-card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #0d2137; color: #fff; padding: 8px 10px; text-align: left; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  td { padding: 8px 10px; border-bottom: 1px solid #f3f4f6; }
+  tr:hover td { background: #f9fafb; }
+  .tier-badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .tier-vh { background: #dcfce7; color: #166534; }
+  .tier-h { background: #dbeafe; color: #1e40af; }
+  .tier-m { background: #fef9c3; color: #854d0e; }
+  .tier-l { background: #fee2e2; color: #991b1b; }
+
+  footer { background: #0d2137; color: #9ca3af; text-align: center; padding: 16px; font-size: 11px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div id="refresh-banner">
+  <span class="dot"></span>
+  <span id="refresh-ts">Loading data timestamp...</span>
+  <a href="#" onclick="loadBLSData();return false;">↻ Refresh Now</a>
+</div>
+
+<header>
+  <div class="logo-block">KODIAK <span>/</span> COMPENSATION INTELLIGENCE</div>
+</header>
+
+<main>
+  <div class="controls">
+    <div class="control-group">
+      <label>OCCUPATION</label>
+      <div class="pill-row" id="occ-pills">
+        <button class="pill active-occ" onclick="setOcc('EE',this)">Electrical Engineer</button>
+        <button class="pill" onclick="setOcc('PF',this)">Pipefitters</button>
+        <button class="pill" onclick="setOcc('PL',this)">Plumbers</button>
+        <button class="pill" onclick="setOcc('SM',this)">Sheet Metal Workers</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>REGION FILTER</label>
+      <div class="pill-row" id="reg-pills">
+        <button class="pill active-reg" onclick="setReg('ALL',this)">All Regions</button>
+        <button class="pill" onclick="setReg('NE',this)">Northeast</button>
+        <button class="pill" onclick="setReg('SE',this)">Southeast</button>
+        <button class="pill" onclick="setReg('MW',this)">Midwest</button>
+        <button class="pill" onclick="setReg('SW',this)">Southwest</button>
+        <button class="pill" onclick="setReg('W',this)">West</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">National Employment</div><div class="stat-value" id="stat-emp">—</div><div class="stat-sub">Total workers (BLS OES)</div></div>
+    <div class="stat-card"><div class="stat-label">Mean Annual Wage</div><div class="stat-value" id="stat-wage">—</div><div class="stat-sub">National average</div></div>
+    <div class="stat-card"><div class="stat-label">Top State Supply</div><div class="stat-value" id="stat-top">—</div><div class="stat-sub" id="stat-top-name">—</div></div>
+    <div class="stat-card"><div class="stat-label">Data Refreshed</div><div class="stat-value" id="stat-date" style="font-size:16px">—</div><div class="stat-sub">Weekly via BLS API</div></div>
+  </div>
+
+  <div class="map-card">
+    <div class="map-title" id="map-title">Candidate Supply Elevation Map — Electrical Engineers, All Regions</div>
+    <svg id="us-map" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend">
+      <span style="font-size:10px;color:#6b7280">LOWER SUPPLY</span>
+      <div class="legend-bar"></div>
+      <span style="font-size:10px;color:#6b7280">HIGHER SUPPLY</span>
+    </div>
+    <div class="legend-labels" id="legend-labels"></div>
+  </div>
+
+  <div class="table-card">
+    <h3 style="font-size:13px;font-weight:700;margin-bottom:12px;color:#374151">Top States by Candidate Supply</h3>
+    <table><thead><tr><th>#</th><th>State</th><th>Region</th><th>Employment</th><th>Mean Wage</th><th>Tier</th></tr></thead>
+    <tbody id="state-table"></tbody></table>
+  </div>
+</main>
+
+<footer>KODIAK COMPENSATION INTELLIGENCE &nbsp;|&nbsp; Data: BLS OES, auto-refreshed weekly &nbsp;|&nbsp; For internal use only</footer>
+
+<script>
+const REGIONS = {
+  NE: ['CT','ME','MA','NH','RI','VT','NY','NJ','PA'],
+  SE: [
