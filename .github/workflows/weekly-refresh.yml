@@ -1,0 +1,33 @@
+name: Weekly BLS Refresh
+
+on:
+  schedule:
+    - cron: '0 11 * * 1'    # Every Monday at 11:00 UTC (6:00 AM ET)
+  workflow_dispatch:          # Allow manual trigger from Actions tab
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch BLS data
+        run: node scripts/fetch-bls-data.js
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bls-live.json
+          git diff --staged --quiet || git commit -m "chore: weekly BLS data refresh [skip ci]"
+          git push
+
+      - name: Trigger Netlify deploy
+        if: success()
+        run: curl -X POST "${{ secrets.NETLIFY_BUILD_HOOK }}"
